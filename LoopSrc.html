@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --accent: #7c3aed;
+  --accent2: #a855f7;
+  --accent-dim: rgba(124, 58, 237, 0.15);
+  --accent-glow: rgba(124, 58, 237, 0.35);
+  --bg: rgba(8, 8, 14, 0.82);
+  --bg-card: rgba(16, 16, 26, 0.7);
+  --bg-hover: rgba(124, 58, 237, 0.1);
+  --bg-active: rgba(124, 58, 237, 0.18);
+  --border: rgba(255, 255, 255, 0.06);
+  --border-light: rgba(255, 255, 255, 0.09);
+  --text: rgba(255, 255, 255, 0.9);
+  --text-sec: rgba(255, 255, 255, 0.5);
+  --text-muted: rgba(255, 255, 255, 0.28);
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #eab308;
+  --info: #3b82f6;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: transparent !important;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* ===== MAIN MENU ===== */
+#loop-menu {
+  position: fixed;
+  display: none;
+  flex-direction: column;
+  width: 460px;
+  max-height: 560px;
+  background: var(--bg);
+  backdrop-filter: blur(28px) saturate(1.3);
+  -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px rgba(124, 58, 237, 0.06), 0 8px 40px rgba(0,0,0,0.5), 0 0 60px rgba(124, 58, 237, 0.04);
+  overflow: hidden;
+  z-index: 1000;
+}
+
+#loop-menu.show { display: flex; }
+
+/* --- Banner --- */
+.banner {
+  position: relative;
+  padding: 16px 22px 12px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(168, 85, 247, 0.04));
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.banner::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.3;
+}
+.banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.banner-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 28px; height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: #fff;
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+.banner-title {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: 1.2px;
+  background: linear-gradient(135deg, #fff 40%, rgba(168,85,247,0.6));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.banner-user {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.banner-badge {
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.08));
+  border: 1px solid rgba(168,85,247,0.15);
+  color: var(--accent2);
+  letter-spacing: 0.5px;
+}
+
+/* Settings gear button */
+.banner-settings {
+  width: 24px; height: 24px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.banner-settings:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+/* Settings panel (dropdown) */
+#settings-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  width: 240px;
+  background: var(--bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  padding: 12px 14px;
+  z-index: 10;
+  margin-top: 4px;
+}
+#settings-panel.show { display: block; }
+.settings-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.settings-row span {
+  font-size: 12px;
+  color: var(--text-sec);
+}
+.settings-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.settings-btn:hover {
+  background: var(--bg-hover);
+  border-color: rgba(124,58,237,0.2);
+}
+
+/* --- Path / Breadcrumb --- */
+.path-bar {
+  padding: 6px 22px 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.path-item { color: var(--text-sec); transition: color 0.15s; }
+.path-item.active { color: var(--accent2); font-weight: 500; }
+.path-sep { color: var(--text-muted); font-size: 9px; padding: 0 1px; }
+
+/* --- Categories Bar --- */
+.categories-bar {
+  display: flex;
+  gap: 4px;
+  padding: 8px 22px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex-shrink: 0;
+}
+.categories-bar::-webkit-scrollbar { display: none; }
+.category-tab {
+  padding: 4px 12px;
+  border-radius: 16px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  cursor: default;
+}
+.category-tab.active {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.1));
+  border-color: rgba(168,85,247,0.2);
+}
+
+/* --- Elements List (scrollable) --- */
+.elements-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 10px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.06) transparent;
+  min-height: 0;
+}
+.elements-container::-webkit-scrollbar { width: 3px; }
+.elements-container::-webkit-scrollbar-track { background: transparent; }
+.elements-container::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px;
+}
+
+.element-row {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  margin: 1px 0;
+  border-radius: var(--radius-sm);
+  min-height: 32px;
+  border: 1px solid transparent;
+  transition: all 0.1s;
+}
+.element-row.selected {
+  background: var(--bg-active);
+  border-color: rgba(124,58,237,0.15);
+}
+.element-row.selected::before {
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--accent), var(--accent2));
+  border-radius: 2px;
+}
+.element-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-light), transparent);
+  margin: 4px 12px;
+  pointer-events: none;
+}
+.element-label {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.element-value {
+  font-size: 11px;
+  color: var(--text-sec);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Checkbox toggle */
+.checkbox-track {
+  width: 30px;
+  height: 18px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.04);
+  position: relative;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.checkbox-track.on {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-color: transparent;
+  box-shadow: 0 0 8px var(--accent-glow);
+}
+.checkbox-thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+.checkbox-track.on .checkbox-thumb { left: 14px; }
+
+/* Slider */
+.slider-outer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.slider-container {
+  width: 100px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.06);
+  position: relative;
+  flex-shrink: 0;
+}
+.slider-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.06s;
+}
+.slider-val {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent2);
+  min-width: 24px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Scrollable value */
+.scrollable-val {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--accent2);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(124,58,237,0.06);
+  border: 1px solid rgba(124,58,237,0.1);
+  flex-shrink: 0;
+}
+
+/* Submenu arrow */
+.sub-arrow {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-left: 6px;
+}
+
+/* Locked */
+.element-row.locked { opacity: 0.35; pointer-events: none; }
+.element-row.locked .element-label::after {
+  content: 'LOCKED';
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--danger);
+  padding: 1px 5px;
+  border-radius: 2px;
+  background: rgba(239,68,68,0.08);
+  border: 1px solid rgba(239,68,68,0.12);
+  margin-left: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* Scroll hint */
+.scroll-hint {
+  text-align: center;
+  padding: 2px 0 4px;
+  font-size: 9px;
+  color: var(--text-muted);
+  opacity: 0.3;
+  flex-shrink: 0;
+}
+
+/* ===== NOTIFICATIONS ===== */
+#notif-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 9999;
+  pointer-events: none;
+}
+.notification {
+  padding: 12px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  backdrop-filter: blur(20px) saturate(1.3);
+  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  min-width: 260px;
+  max-width: 340px;
+  animation: notifIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: auto;
+}
+@keyframes notifIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes notifOut {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(20px); }
+}
+.notification.out { animation: notifOut 0.2s ease forwards; }
+.notif-type {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+.notif-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.notif-dot.success { background: var(--success); box-shadow: 0 0 6px rgba(34,197,94,0.4); }
+.notif-dot.error { background: var(--danger); box-shadow: 0 0 6px rgba(239,68,68,0.4); }
+.notif-dot.info { background: var(--info); box-shadow: 0 0 6px rgba(59,130,246,0.4); }
+.notif-dot.warning { background: var(--warning); box-shadow: 0 0 6px rgba(234,179,8,0.4); }
+.notif-type-text {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.5;
+}
+.notif-title { font-size: 12px; font-weight: 600; color: var(--text); }
+.notif-desc { font-size: 11px; color: var(--text-sec); margin-top: 1px; line-height: 1.3; }
+
+/* ===== KEYBOARD OVERLAY ===== */
+#keyboard-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+#keyboard-overlay.show { display: flex; }
+.keyboard-box {
+  width: 340px;
+  background: var(--bg);
+  backdrop-filter: blur(28px) saturate(1.3);
+  -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+.keyboard-header {
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: linear-gradient(135deg, rgba(124,58,237,0.08), transparent);
+}
+.keyboard-value {
+  padding: 12px 18px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent2);
+  text-align: center;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: 0.5px;
+}
+.keyboard-footer {
+  padding: 8px 18px 14px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.keyboard-footer span {
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+}
+
+/* ===== FREECAM OVERLAY ===== */
+#freecam-overlay {
+  position: fixed;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  backdrop-filter: blur(24px) saturate(1.3);
+  -webkit-backdrop-filter: blur(24px) saturate(1.3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 18px;
+  box-shadow: 0 4px 28px rgba(0,0,0,0.4);
+  z-index: 9998;
+}
+#freecam-overlay.show { display: flex; }
+.freecam-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent2);
+  opacity: 0.7;
+}
+.freecam-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--text-sec);
+  transition: all 0.12s;
+}
+.freecam-item.selected {
+  background: var(--bg-active);
+  border-color: rgba(124,58,237,0.2);
+  color: var(--text);
+}
+</style>
+</head>
+<body>
+
+<div id="loop-menu">
+  <div class="banner">
+    <div class="banner-top">
+      <div class="banner-logo">
+        <div class="logo-icon">L</div>
+        <span class="banner-title">LOOP</span>
+      </div>
+      <div class="banner-right">
+        <span class="banner-user" id="bannerUser"></span>
+        <span class="banner-badge">v1.0</span>
+        <div class="banner-settings" id="settingsToggle">&#9881;</div>
+      </div>
+    </div>
+    <div class="path-bar" id="pathBar"></div>
+
+    <div id="settings-panel">
+      <div class="settings-label">Menu Position</div>
+      <div class="settings-row">
+        <span>X Offset</span>
+        <button class="settings-btn" data-pos="left">Left</button>
+        <button class="settings-btn" data-pos="center">Center</button>
+        <button class="settings-btn" data-pos="right">Right</button>
+      </div>
+      <div class="settings-row">
+        <span>Y Offset</span>
+        <button class="settings-btn" data-pos="top">Top</button>
+        <button class="settings-btn" data-pos="middle">Middle</button>
+        <button class="settings-btn" data-pos="bottom">Bottom</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="categories-bar" id="categoriesBar"></div>
+  <div class="elements-container" id="elementsContainer"></div>
+  <div class="scroll-hint">Scroll &#x2191;&#x2193; &middot; Select Enter &middot; Back Esc</div>
+</div>
+
+<div id="notif-container"></div>
+
+<div id="keyboard-overlay">
+  <div class="keyboard-box">
+    <div class="keyboard-header" id="keyboardTitle">Input</div>
+    <div class="keyboard-value" id="keyboardValue"></div>
+    <div class="keyboard-footer">
+      <span>Enter Confirm</span>
+      <span>Backspace Delete</span>
+      <span>Esc Cancel</span>
+    </div>
+  </div>
+</div>
+
+<div id="freecam-overlay">
+  <span class="freecam-label">Freecam</span>
+  <div class="freecam-item selected" id="fcWeapon">Weapon</div>
+  <div class="freecam-item" id="fcVehicle">Vehicle</div>
+  <div class="freecam-item" id="fcAction">Options</div>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* ---------- STATE ---------- */
+  const menu = document.getElementById('loop-menu');
+  const container = document.getElementById('elementsContainer');
+  const pathBar = document.getElementById('pathBar');
+  const catBar = document.getElementById('categoriesBar');
+  const bannerUser = document.getElementById('bannerUser');
+  const notifContainer = document.getElementById('notif-container');
+  const keyboardOverlay = document.getElementById('keyboard-overlay');
+  const keyboardTitle = document.getElementById('keyboardTitle');
+  const keyboardValue = document.getElementById('keyboardValue');
+  const freecamOverlay = document.getElementById('freecam-overlay');
+  const fcWeapon = document.getElementById('fcWeapon');
+  const fcVehicle = document.getElementById('fcVehicle');
+  const fcAction = document.getElementById('fcAction');
+
+  let elements = [];
+  let selectedIndex = 0;
+  let categories = null;
+  let categoryIndex = 0;
+  let path = [];
+
+  /* ---------- PATH ---------- */
+  function renderPath(p) {
+    pathBar.innerHTML = '';
+    const arr = (p && p.length > 0) ? p : ['Loop'];
+    arr.forEach(function(seg, i) {
+      if (i > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'path-sep';
+        sep.textContent = '\u203A';
+        pathBar.appendChild(sep);
+      }
+      const item = document.createElement('span');
+      item.className = 'path-item' + (i === arr.length - 1 ? ' active' : '');
+      item.textContent = seg;
+      pathBar.appendChild(item);
+    });
+  }
+
+  /* ---------- CATEGORIES ---------- */
+  function renderCategories(cats, catIdx) {
+    catBar.innerHTML = '';
+    if (!cats || cats.length === 0) {
+      catBar.style.display = 'none';
+      return;
+    }
+    catBar.style.display = 'flex';
+    cats.forEach(function(cat, i) {
+      const tab = document.createElement('div');
+      tab.className = 'category-tab' + (i === catIdx ? ' active' : '');
+      tab.textContent = cat.label || cat.name || ('Tab ' + (i + 1));
+      catBar.appendChild(tab);
+    });
+  }
+
+  /* ---------- ELEMENTS ---------- */
+  function renderElements(el, idx) {
+    container.innerHTML = '';
+    if (!el || el.length === 0) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'padding:20px;text-align:center;color:var(--text-muted);font-size:12px;';
+      empty.textContent = 'No items';
+      container.appendChild(empty);
+      return;
+    }
+    elements = el;
+    selectedIndex = Math.min(idx, el.length - 1);
+    el.forEach(function(item, i) {
+      if (item.type === 'divider') {
+        const div = document.createElement('div');
+        div.className = 'element-divider';
+        container.appendChild(div);
+        return;
+      }
+      const row = document.createElement('div');
+      row.className = 'element-row' +
+        (i === selectedIndex ? ' selected' : '') +
+        (item.locked ? ' locked' : '');
+      row.style.position = 'relative';
+
+      const label = document.createElement('div');
+      label.className = 'element-label';
+      label.textContent = item.label || '';
+
+      if (item.type === 'subMenu') {
+        const arrow = document.createElement('span');
+        arrow.className = 'sub-arrow';
+        arrow.textContent = '\u203A';
+        label.appendChild(arrow);
+      }
+
+      row.appendChild(label);
+
+      const value = document.createElement('div');
+      value.className = 'element-value';
+
+      /* Checkbox */
+      if (item.type === 'checkbox' || item.type === 'scrollable-checkbox' || item.type === 'slider-checkbox') {
+        const track = document.createElement('div');
+        track.className = 'checkbox-track' + (item.checked ? ' on' : '');
+        const thumb = document.createElement('div');
+        thumb.className = 'checkbox-thumb';
+        track.appendChild(thumb);
+        value.appendChild(track);
+      }
+
+      /* Slider */
+      if (item.type === 'slider' || item.type === 'slider-checkbox') {
+        const outer = document.createElement('div');
+        outer.className = 'slider-outer';
+        const sv = document.createElement('div');
+        sv.className = 'slider-val';
+        sv.textContent = item.value !== undefined ? item.value : (item.min || 0);
+        const sc = document.createElement('div');
+        sc.className = 'slider-container';
+        const fill = document.createElement('div');
+        fill.className = 'slider-fill';
+        const min = item.min || 0;
+        const max = item.max || 100;
+        const val = item.value !== undefined ? item.value : min;
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        fill.style.width = pct + '%';
+        sc.appendChild(fill);
+        outer.appendChild(sc);
+        outer.appendChild(sv);
+        value.appendChild(outer);
+      }
+
+      /* Scrollable */
+      if (item.type === 'scrollable' || item.type === 'scrollable-checkbox') {
+        const sv = document.createElement('div');
+        sv.className = 'scrollable-val';
+        if (item.values && item.values.length > 0) {
+          sv.textContent = item.values[item.value || 1] || item.values[0];
+        } else {
+          sv.textContent = item.value || '';
+        }
+        value.appendChild(sv);
+      }
+
+      row.appendChild(value);
+      container.appendChild(row);
+    });
+  }
+
+  /* ---------- SHOW / HIDE ---------- */
+  function showUI(data) {
+    path = data.path || [];
+    bannerUser.textContent = data.username || '';
+    renderPath(path);
+    categories = data.categories || null;
+    categoryIndex = data.categoryIndex || 0;
+    renderCategories(categories, categoryIndex);
+    renderElements(data.elements || [], data.index || 0);
+    menu.classList.add('show');
+  }
+
+  function hideUI() {
+    menu.classList.remove('show');
+  }
+
+  function updateElements(data) {
+    path = data.path || [];
+    renderPath(path);
+    categories = data.categories || null;
+    categoryIndex = data.categoryIndex || 0;
+    renderCategories(categories, categoryIndex);
+    renderElements(data.elements || [], data.index || 0);
+  }
+
+  function handleKeydown(data) {
+    selectedIndex = data.index || 0;
+    const rows = container.querySelectorAll('.element-row');
+    rows.forEach(function(r, i) {
+      r.classList.toggle('selected', i === selectedIndex);
+    });
+  }
+
+  /* ---------- NOTIFICATIONS ---------- */
+  function showNotification(data) {
+    const n = document.createElement('div');
+    n.className = 'notification';
+
+    const typeDiv = document.createElement('div');
+    typeDiv.className = 'notif-type';
+    const dot = document.createElement('div');
+    dot.className = 'notif-dot ' + (data.type || 'info');
+    typeDiv.appendChild(dot);
+    const typeText = document.createElement('span');
+    typeText.className = 'notif-type-text';
+    typeText.textContent = data.type === 'success' ? 'Success' : data.type === 'error' ? 'Error' : 'Info';
+    typeDiv.appendChild(typeText);
+    n.appendChild(typeDiv);
+
+    const title = document.createElement('div');
+    title.className = 'notif-title';
+    title.textContent = data.title || '';
+    n.appendChild(title);
+
+    if (data.desc) {
+      const desc = document.createElement('div');
+      desc.className = 'notif-desc';
+      desc.textContent = data.desc;
+      n.appendChild(desc);
+    }
+
+    notifContainer.appendChild(n);
+
+    const duration = data.duration || 3000;
+    setTimeout(function() {
+      n.classList.add('out');
+      setTimeout(function() { if (n.parentNode) n.parentNode.removeChild(n); }, 200);
+    }, duration);
+  }
+
+  /* ---------- KEYBOARD ---------- */
+  function showKeyboard(data) {
+    if (data.visible) {
+      keyboardTitle.textContent = data.title || 'Input';
+      keyboardValue.textContent = data.value || '';
+      keyboardOverlay.classList.add('show');
+    } else {
+      keyboardOverlay.classList.remove('show');
+    }
+  }
+
+  function updateKeyboardValue(val) {
+    keyboardValue.textContent = val || '';
+  }
+
+  /* ---------- FREECAM ---------- */
+  function showFreecam(data) {
+    if (data.visible) {
+      freecamOverlay.classList.add('show');
+      fcWeapon.classList.toggle('selected', (data.weaponIndex || 0) === 0);
+      fcVehicle.classList.toggle('selected', (data.vehicleIndex || 0) === 0);
+    } else {
+      freecamOverlay.classList.remove('show');
+    }
+  }
+
+  /* ---------- MENU POSITION ---------- */
+  function setPosition(hAlign, vAlign) {
+    var hMap = { left: '0', center: '50%', right: '100%' };
+    var vMap = { top: '0', middle: '50%', bottom: '100%' };
+    var txMap = { left: '0', center: '-50%', right: '-100%' };
+    var tyMap = { top: '0', middle: '-50%', bottom: '-100%' };
+    var h = hMap[hAlign] || '50%';
+    var v = vMap[vAlign] || '50%';
+    var tx = txMap[hAlign] || '-50%';
+    var ty = tyMap[vAlign] || '-50%';
+    menu.style.left = h;
+    menu.style.top = v;
+    menu.style.transform = 'translate(' + tx + ', ' + ty + ')';
+  }
+
+  /* ---------- SETTINGS PANEL ---------- */
+  var settingsPanel = document.getElementById('settings-panel');
+  var settingsToggle = document.getElementById('settingsToggle');
+
+  settingsToggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    settingsPanel.classList.toggle('show');
+  });
+
+  document.addEventListener('click', function() {
+    settingsPanel.classList.remove('show');
+  });
+
+  settingsPanel.addEventListener('click', function(e) {
+    e.stopPropagation();
+  });
+
+  settingsPanel.querySelectorAll('[data-pos]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var val = btn.getAttribute('data-pos');
+      var hAlign = 'center';
+      var vAlign = 'middle';
+      if (['left','center','right'].indexOf(val) !== -1) hAlign = val;
+      if (['top','middle','bottom'].indexOf(val) !== -1) vAlign = val;
+      setPosition(hAlign, vAlign);
+    });
+  });
+
+  /* ---------- MESSAGE HANDLER ---------- */
+  window.addEventListener('message', function(event) {
+    var data = event.data || {};
+    switch (data.action) {
+      case 'showUI':
+        if (data.visible) showUI(data);
+        else hideUI();
+        break;
+      case 'updateElements':
+        updateElements(data);
+        break;
+      case 'keydown':
+        handleKeydown(data);
+        break;
+      case 'showNotification':
+        showNotification(data);
+        break;
+      case 'updateKeyboard':
+        if (data.visible !== undefined) showKeyboard(data);
+        if (data.value !== undefined) updateKeyboardValue(data.value);
+        break;
+      case 'displayFreecam':
+        showFreecam(data);
+        break;
+    }
+  });
+
+  /* ---------- INIT ---------- */
+  console.log('[Loop DUI] UI loaded');
+
+})();
+</script>
+</body>
+</html>
